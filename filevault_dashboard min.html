@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Database Mineral — Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#181b24;--surface2:#1e2233;--border:#ffffff12;
+  --accent:#4f8ef7;--accent2:#7c5af7;--text:#e8eaf0;--muted:#7a7f96;
+  --green:#2ec98c;--amber:#f5a623;--red:#f75a5a;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;height:100vh;font-size:13px}
+.sidebar{width:210px;min-width:210px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.logo{padding:20px 18px 16px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border)}
+/*.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center}*/
+.logo-icon i{font-size:14px;color:#fff}
+.logo-name{font-size:13px;font-weight:600;letter-spacing:.3px}
+.logo-tag{font-size:10px;color:var(--muted);font-family:var(--mono)}
+.logo-img{width: 40px; height: 40px; object-fit: contain;}
+.nav-section{padding:14px 10px 4px;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:7px;margin:1px 8px;cursor:pointer;transition:background .15s;color:var(--muted);font-size:12.5px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(79,142,247,.13);color:var(--accent)}
+.nav-item i{font-size:15px;width:16px}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:9px;padding:1px 6px;border-radius:10px;font-weight:600}
+.storage-box{margin:auto 12px 16px;background:var(--surface2);border-radius:9px;padding:12px;border:1px solid var(--border)}
+.storage-label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.storage-bar{height:4px;background:#ffffff18;border-radius:2px;overflow:hidden;margin-bottom:6px}
+.storage-fill{height:100%;width:27%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px}
+.storage-text{font-size:11px;color:var(--text);font-family:var(--mono)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:14px 22px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);background:var(--surface)}
+.topbar-title{font-size:15px;font-weight:600;flex:1}
+.search{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 12px;width:220px}
+.search input{background:none;border:none;outline:none;color:var(--text);font-size:12px;font-family:var(--font);width:100%}
+.search input::placeholder{color:var(--muted)}
+.search i{font-size:14px;color:var(--muted)}
+.btn{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-family:var(--font);font-weight:500;transition:opacity .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{opacity:.85}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+.content{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:18px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:#ffffff20;border-radius:2px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.stat-label i{font-size:13px}
+.stat-val{font-size:22px;font-weight:600;font-family:var(--mono);letter-spacing:-1px}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.stat-sub span{color:var(--green)}
+.mid-row{display:grid;grid-template-columns:1fr 280px;gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600}
+.card-sub{font-size:11px;color:var(--muted)}
+.chart-wrap{position:relative;height:130px}
+.donut-wrap{display:flex;align-items:center;justify-content:center;height:120px;position:relative}
+.donut-label{position:absolute;text-align:center}
+.donut-num{font-size:18px;font-weight:600;font-family:var(--mono)}
+.donut-desc{font-size:10px;color:var(--muted)}
+.legend{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:11px}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+.legend-pct{margin-left:auto;font-family:var(--mono);color:var(--muted)}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.table-head-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead th{padding:9px 18px;text-align:left;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tbody td{padding:10px 18px;font-size:12px;vertical-align:middle}
+.file-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;margin-right:10px;flex-shrink:0}
+.file-name-wrap{display:flex;align-items:center}
+.file-name{font-weight:500}
+.file-path{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.pill-blue{background:rgba(79,142,247,.15);color:var(--accent)}
+.pill-green{background:rgba(46,201,140,.15);color:var(--green)}
+.pill-amber{background:rgba(245,166,35,.15);color:var(--amber)}
+.pill-red{background:rgba(247,90,90,.15);color:var(--red)}
+.pill-purple{background:rgba(124,90,247,.15);color:#a084f7}
+.size{font-family:var(--mono);color:var(--muted)}
+.actions{display:flex;gap:8px;color:var(--muted)}
+.actions i{font-size:14px;cursor:pointer;transition:color .12s}
+.actions i:hover{color:var(--text)}
+/* CHECKLIST */
+.checklist-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:scroll}
+.checklist-filters{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.checklist-filters label{font-size:11px;color:var(--muted)}
+.filter-select{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:12px;padding:5px 10px;border-radius:7px;outline:none;cursor:pointer}
+.filter-select option{background:#1e2233}
+.checklist-wrap{overflow-x:auto}
+.checklist-wrap::-webkit-scrollbar{height:4px}
+.checklist-wrap::-webkit-scrollbar-thumb{background:#ffffff20;border-radius:2px}
+.cl-table{border-collapse:collapse;width:100%}
+.cl-table th{padding:8px 4px;font-size:10px;color:var(--muted);font-weight:500;text-align:center;border-bottom:1px solid var(--border);min-width:36px}
+.cl-table th.doc-col{text-align:left;padding-left:18px;min-width:220px;text-transform:uppercase;letter-spacing:.5px}
+.cl-table td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle}
+.cl-table td.doc-name{text-align:left;padding-left:18px;color:var(--text);white-space:nowrap;padding-right:12px}
+.cl-table tbody tr:hover td{background:var(--surface2)}
+.cust-header{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;background:rgba(79,142,247,.05);border-bottom:1px solid var(--border)}
+.progress-bar{flex:1;height:3px;background:#ffffff10;border-radius:2px;overflow:hidden;max-width:120px}
+.progress-fill{height:100%;background:var(--green);border-radius:2px}
+.progress-txt{font-size:10px;font-family:var(--mono);color:var(--muted);margin-left:8px;white-space:nowrap}
+.check-yes{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgba(46,201,140,.18)}
+.check-yes i{font-size:11px;color:var(--green)}
+.check-no{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%}
+.check-no i{font-size:11px;color:#ffffff18}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><img src="logo.png" alt="Logo" class="logo-img"></i></div>
+    <div><div class="logo-name">DatabaseMineral</div><div class="logo-tag">v2.4.1</div></div>
+  </div>
+  <div class="nav-section">Main</div>
+  <div class="nav-item active"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+  <div class="nav-item"><i class="ti ti-folder"></i> My Files <span class="nav-badge">3</span></div>
+  <div class="nav-item"><i class="ti ti-share"></i> Shared</div>
+  <div class="nav-item"><i class="ti ti-users"></i> Team</div>
+  <div class="nav-section">System</div>
+  <div class="nav-item"><i class="ti ti-checklist"></i> Doc Checklist</div>
+  <div class="nav-item"><i class="ti ti-activity"></i> Activity Log</div>
+  <div class="nav-item"><i class="ti ti-archive"></i> Archive</div>
+  <div class="nav-item"><i class="ti ti-settings"></i> Settings</div>
+  <div class="storage-box">
+    <div class="storage-label">Storage used</div>
+    <div class="storage-bar"><div class="storage-fill"></div></div>
+    <div class="storage-text">374 GB / 500 TB</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">Dashboard</div>
+    <div class="search"><i class="ti ti-search"></i><input placeholder="Search files, folders..."/></div>
+    <button class="btn btn-primary"><i class="ti ti-upload"></i> Upload</button>
+    <div class="avatar">AR</div>
+  </div>
+
+  <div class="content">
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label"><i class="ti ti-file"></i> Total Files</div><div class="stat-val">4,821</div><div class="stat-sub"><span>+128</span> this month</div></div>
+      <div class="stat-card"><div class="stat-label"><i class="ti ti-share-2"></i> Shared Links</div><div class="stat-val">342</div><div class="stat-sub"><span>+24</span> this week</div></div>
+      <div class="stat-card"><div class="stat-label"><i class="ti ti-download"></i> Downloads</div><div class="stat-val">9,104</div><div class="stat-sub"><span>+5.2%</span> vs last month</div></div>
+      <div class="stat-card"><div class="stat-label"><i class="ti ti-users"></i> Active Users</div><div class="stat-val">87</div><div class="stat-sub"><span>+3</span> new today</div></div>
+    </div>
+
+    <div class="mid-row">
+      <div class="card">
+        <div class="card-head"><div><div class="card-title">Upload &amp; Download Activity</div><div class="card-sub">Last 7 days</div></div></div>
+        <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">File Types</div></div>
+        <div class="donut-wrap">
+          <canvas id="donutChart" width="120" height="120" style="width:120px;height:120px"></canvas>
+          <div class="donut-label"><div class="donut-num">4.8K</div><div class="donut-desc">total files</div></div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#4f8ef7"></div>Documents<span class="legend-pct">38%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#2ec98c"></div>Images<span class="legend-pct">27%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#7c5af7"></div>Videos<span class="legend-pct">19%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f5a623"></div>Archives<span class="legend-pct">16%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-head-row">
+        <div style="font-size:13px;font-weight:600">Recent Files</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" style="background:#ffffff0a;border:1px solid #ffffff12;color:#7a7f96;font-size:11px"><i class="ti ti-filter"></i> Filter</button>
+          <button class="btn" style="background:#ffffff0a;border:1px solid #ffffff12;color:#7a7f96;font-size:11px"><i class="ti ti-sort-ascending"></i> Sort</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Shared by</th><th>Modified</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="file-name-wrap"><div class="file-icon" style="background:rgba(79,142,247,.15);color:#4f8ef7"><i class="ti ti-file-text"></i></div><div><div class="file-name">Q3_Report_Final.pdf</div><div class="file-path">/reports/2024/</div></div></div></td>
+            <td><span class="pill pill-blue">PDF</span></td><td class="size">4.2 MB</td><td style="color:#7a7f96">Andi R.</td><td style="color:#7a7f96">2 hrs ago</td><td><span class="pill pill-green">Shared</span></td>
+            <td><div class="actions"><i class="ti ti-download"></i><i class="ti ti-dots-vertical"></i></div></td>
+          </tr>
+          <tr>
+            <td><div class="file-name-wrap"><div class="file-icon" style="background:rgba(46,201,140,.15);color:#2ec98c"><i class="ti ti-photo"></i></div><div><div class="file-name">product_mockup_v3.png</div><div class="file-path">/design/assets/</div></div></div></td>
+            <td><span class="pill pill-green">PNG</span></td><td class="size">18.7 MB</td><td style="color:#7a7f96">Sari W.</td><td style="color:#7a7f96">5 hrs ago</td><td><span class="pill pill-amber">Pending</span></td>
+            <td><div class="actions"><i class="ti ti-download"></i><i class="ti ti-dots-vertical"></i></div></td>
+          </tr>
+          <tr>
+            <td><div class="file-name-wrap"><div class="file-icon" style="background:rgba(124,90,247,.15);color:#a084f7"><i class="ti ti-video"></i></div><div><div class="file-name">onboarding_tutorial.mp4</div><div class="file-path">/media/training/</div></div></div></td>
+            <td><span class="pill pill-purple">MP4</span></td><td class="size">312 MB</td><td style="color:#7a7f96">Budi S.</td><td style="color:#7a7f96">Yesterday</td><td><span class="pill pill-green">Shared</span></td>
+            <td><div class="actions"><i class="ti ti-download"></i><i class="ti ti-dots-vertical"></i></div></td>
+          </tr>
+          <tr>
+            <td><div class="file-name-wrap"><div class="file-icon" style="background:rgba(245,166,35,.15);color:#f5a623"><i class="ti ti-file-zip"></i></div><div><div class="file-name">backup_oct2024.zip</div><div class="file-path">/backups/</div></div></div></td>
+            <td><span class="pill pill-amber">ZIP</span></td><td class="size">2.1 GB</td><td style="color:#7a7f96">Dian P.</td><td style="color:#7a7f96">2 days ago</td><td><span class="pill pill-red">Private</span></td>
+            <td><div class="actions"><i class="ti ti-download"></i><i class="ti ti-dots-vertical"></i></div></td>
+          </tr>
+          <tr>
+            <td><div class="file-name-wrap"><div class="file-icon" style="background:rgba(79,142,247,.15);color:#4f8ef7"><i class="ti ti-table"></i></div><div><div class="file-name">database_schema_v2.xlsx</div><div class="file-path">/dev/schemas/</div></div></div></td>
+            <td><span class="pill pill-blue">XLSX</span></td><td class="size">890 KB</td><td style="color:#7a7f96">Eko M.</td><td style="color:#7a7f96">3 days ago</td><td><span class="pill pill-green">Shared</span></td>
+            <td><div class="actions"><i class="ti ti-download"></i><i class="ti ti-dots-vertical"></i></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="checklist-card">
+      <div class="table-head-row">
+        <div style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px">
+          <i class="ti ti-checklist" style="font-size:15px;color:var(--accent)"></i>
+          Document Upload Checklist
+        </div>
+        <div id="cl-summary" style="font-size:11px;color:var(--muted);font-family:var(--mono)"></div>
+      </div>
+      <div class="checklist-filters">
+        <label>Pelanggan</label>
+        <select class="filter-select" id="cl-customer" onchange="renderChecklist()">
+          <option value="all">Semua Pelanggan</option>
+          <option value="ANEKA TAMBANG">Aneka Tambang</option>
+          <option value="BUKIT ASAM">Bukit Asam</option>
+          <option value="FREEPORT">Freeport</option>
+        </select>
+        <label style="margin-left:8px">Bulan</label>
+        <select class="filter-select" id="cl-month" onchange="renderChecklist()">
+          <option value="September">September</option>
+          <option value="Oktober">Oktober</option>
+          <option value="November">November</option>
+        </select>
+        <label style="margin-left:16px">Document Shipment</label>
+        <select class="filter-select" id="cl-doc" onchange="renderChecklist()">
+          <option value="September">LS</option>
+          <option value="Oktober">LHV</option>          
+        </select>
+      </div>
+      <div class="checklist-wrap"><div id="cl-container"></div></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var c1 = document.getElementById('lineChart').getContext('2d');
+new Chart(c1, {
+  type:'line',
+  data:{
+    labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets:[
+      {label:'Uploads',data:[210,340,280,520,390,610,480],borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.08)',tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#4f8ef7',borderWidth:2},
+      {label:'Downloads',data:[380,520,440,680,590,820,710],borderColor:'#2ec98c',backgroundColor:'rgba(46,201,140,.06)',tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#2ec98c',borderWidth:2}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7a7f96',font:{size:11},boxWidth:10,padding:14}}},scales:{x:{grid:{color:'#ffffff08'},ticks:{color:'#7a7f96',font:{size:10}}},y:{grid:{color:'#ffffff08'},ticks:{color:'#7a7f96',font:{size:10}},beginAtZero:true}}}
+});
+
+var c2 = document.getElementById('donutChart').getContext('2d');
+new Chart(c2, {
+  type:'doughnut',
+  data:{labels:['Docs','Images','Videos','Archives'],datasets:[{data:[38,27,19,16],backgroundColor:['#4f8ef7','#2ec98c','#7c5af7','#f5a623'],borderWidth:0,hoverOffset:4}]},
+  options:{cutout:'72%',plugins:{legend:{display:false}},responsive:false}
+});
+
+var docTypes = ['PVE','Shipping Instruction','Packing List','Invoice','Surat pernyataan kebenaran dokumen','Bukti bayar royalti','COA','COW','LS'];
+
+var clData = {
+  'ANEKA TAMBANG':{
+    'September':{1:['PVE','Shipping Instruction','Packing List','Invoice','Surat pernyataan kebenaran dokumen','Bukti bayar royalti','COA','COW','LS'],2:['PVE','Invoice'],3:['PVE','Shipping Instruction','Packing List'],4:['PVE','Shipping Instruction','Packing List','Invoice','Surat pernyataan kebenaran dokumen','Bukti bayar royalti','COA','COW','LS'],5:['PVE','Shipping Instruction','Packing List','Invoice','Surat pernyataan kebenaran dokumen','Bukti bayar royalti','COA','COW'],6:['PVE','Shipping Instruction','Packing List','Invoice','Surat pernyataan kebenaran dokumen']},
+    'Oktober':{1:['PVE','Invoice','Packing List'],2:['PVE','Shipping Instruction'],3:['PVE','COA','LS'],4:['PVE','Invoice','Surat pernyataan kebenaran dokumen'],5:['PVE','Packing List','COW'],6:['PVE','Shipping Instruction','Invoice']},
+    'November':{1:['PVE','Shipping Instruction','Invoice'],2:['PVE'],3:['PVE','Packing List'],4:['PVE','COA','LS','COW'],5:['PVE','Invoice','Surat pernyataan kebenaran dokumen'],6:['PVE','Shipping Instruction']}
+  },
+  'BUKIT ASAM':{
+    'September':{1:['PVE','Invoice'],2:['PVE','Shipping Instruction','Packing List'],3:['PVE','COA'],4:['PVE','Invoice','Surat pernyataan kebenaran dokumen'],5:['PVE','Packing List','COW','LS'],6:['PVE','Shipping Instruction','Invoice','COA']},
+    'Oktober':{1:['PVE','Packing List'],2:['PVE','Invoice','COA'],3:['PVE'],4:['PVE','Shipping Instruction','Surat pernyataan kebenaran dokumen'],5:['PVE','Invoice','LS'],6:['PVE','COW']},
+    'November':{1:['PVE','Invoice','Shipping Instruction'],2:['PVE','Packing List'],3:['PVE','COA','LS'],4:['PVE'],5:['PVE','Invoice'],6:['PVE','Surat pernyataan kebenaran dokumen','COW']}
+  },
+  'FREEPORT':{
+    'September':{1:['PVE','Invoice','COA','LS'],2:['PVE','Shipping Instruction'],3:['PVE','Packing List','COW'],4:['PVE','Invoice','Surat pernyataan kebenaran dokumen','Bukti bayar royalti'],5:['PVE','COA'],6:['PVE','Shipping Instruction','Packing List','Invoice']},
+    'Oktober':{1:['PVE','COA','LS'],2:['PVE','Invoice'],3:['PVE','Shipping Instruction','Packing List'],4:['PVE'],5:['PVE','COW','Surat pernyataan kebenaran dokumen'],6:['PVE','Invoice','COA']},
+    'November':{1:['PVE','Invoice'],2:['PVE','Shipping Instruction','COA'],3:['PVE','Packing List'],4:['PVE','LS','COW'],5:['PVE'],6:['PVE','Invoice','Surat pernyataan kebenaran dokumen']}
+  }
+};
+
+function getDays(m) {
+  if (['September','November','April','Juni'].indexOf(m) >= 0) return 30;
+  if (['Januari','Maret','Mei','Juli','Agustus','Oktober','Desember'].indexOf(m) >= 0) return 31;
+  return 28;
+}
+
+function renderChecklist() {
+  var cv = document.getElementById('cl-customer').value;
+  var month = document.getElementById('cl-month').value;
+  var month = document.getElementById('cl-doc').value;
+  var container = document.getElementById('cl-container');
+  var customers = cv === 'all' ? Object.keys(clData) : [cv];
+  var totalDays = getDays(month);
+  var days = [];
+  for (var i = 1; i <= totalDays; i++) days.push(i);
+
+  var html = '';
+  var totalChecks = 0, totalCells = 0;
+
+  for (var ci = 0; ci < customers.length; ci++) {
+    var cust = customers[ci];
+    var md = (clData[cust] && clData[cust][month]) ? clData[cust][month] : {};
+    var custOk = 0, custTotal = docTypes.length * days.length;
+
+    for (var di = 0; di < days.length; di++) {
+      var up = md[days[di]] || [];
+      for (var ti = 0; ti < docTypes.length; ti++) {
+        if (up.indexOf(docTypes[ti]) >= 0) custOk++;
+      }
+    }
+    totalChecks += custOk;
+    totalCells += custTotal;
+    var pct = Math.round(custOk / custTotal * 100);
+
+    var thead = '<th class="doc-col">Dokumen</th>';
+    for (var di2 = 0; di2 < days.length; di2++) thead += '<th>' + days[di2] + '</th>';
+
+    var tbody = '';
+    for (var ti2 = 0; ti2 < docTypes.length; ti2++) {
+      var dn = docTypes[ti2];
+      var row = '<tr><td class="doc-name">' + dn + '</td>';
+      for (var di3 = 0; di3 < days.length; di3++) {
+        var up2 = md[days[di3]] || [];
+        row += up2.indexOf(dn) >= 0
+          ? '<td><span class="check-yes"><i class="ti ti-check"></i></span></td>'
+          : '<td><span class="check-no"><i class="ti ti-minus"></i></span></td>';
+      }
+      row += '</tr>';
+      tbody += row;
+    }
+
+    html += '<div style="border-bottom:1px solid var(--border)">'
+      + '<div class="cust-header">'
+      + '<div style="font-size:12px;font-weight:600;color:var(--accent)">' + cust + '</div>'
+      + '<div style="display:flex;align-items:center;gap:8px">'
+      + '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>'
+      + '<span class="progress-txt">' + custOk + '/' + custTotal + ' (' + pct + '%)</span>'
+      + '</div></div>'
+      + '<table class="cl-table"><thead><tr>' + thead + '</tr></thead><tbody>' + tbody + '</tbody></table>'
+      + '</div>';
+  }
+
+  container.innerHTML = html;
+  var op = totalCells > 0 ? Math.round(totalChecks / totalCells * 100) : 0;
+  document.getElementById('cl-summary').textContent = totalChecks + ' / ' + totalCells + ' dokumen terupload (' + op + '%)';
+}
+
+renderChecklist();
+</script>
+</body>
+</html>
